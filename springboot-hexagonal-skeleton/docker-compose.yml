@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: skeleton_postgres
+    environment:
+      POSTGRES_DB: skeleton_db
+      POSTGRES_USER: skeleton_user
+      POSTGRES_PASSWORD: skeleton_pass
+    ports:
+      - "55432:5432"
+    volumes:
+      - skeleton_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skeleton_user -d skeleton_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: skeleton_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "55050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  skeleton_postgres_data:
