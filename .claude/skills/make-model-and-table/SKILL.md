@@ -39,7 +39,9 @@ springboot-hexagonal-skeleton/boot/src/main/resources/db/migration/
 Scan their filenames for the version prefix pattern V<major>.<minor>.<patch>__. Identify the highest minor version number. Create a NEW migration file at:
 springboot-hexagonal-skeleton/boot/src/main/resources/db/migration/V1.<next_minor>.0__create_<snake_case_class_name>_table.sql
 
-Where <next_minor> is the highest existing minor version incremented by 1. Do NOT edit the baseline file.
+Where <next_minor> is the highest existing minor version incremented by 1.
+If the directory is empty or contains no versioned files, default to V1.1.0.
+Do NOT edit the baseline file.
 
 The SQL must:
 - Use snake_case for the table name (derived from ClassName) and all column names
