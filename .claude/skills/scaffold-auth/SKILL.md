@@ -1,9 +1,9 @@
 ---
 name: scaffold-auth
 description: |
-  One-shot orchestrator. Scaffolds the complete JWT auth feature from an empty skeleton: User domain model, AuthToken value object, domain exceptions, driven/driving ports, use case, persistence adapter, JWT infrastructure, filter wiring, and OpenAPI contract.
+  One-shot orchestrator. Scaffolds the complete JWT auth feature from an empty skeleton: User domain model, AuthToken value object, domain exceptions, driven/driving ports, use case, persistence adapter, JWT infrastructure, filter wiring, OpenAPI contract, REST adapter, and fully implemented use case methods.
   No arguments required. Executes all auth sub-skills in the correct dependency order.
-  Stops before the REST adapter step — mvn generate-sources must be run first.
+  Pauses at the mvn generate-sources checkpoint — the REST adapter and use case implementation run after that step completes.
 ---
 
 No argument parsing needed. Execute the following steps in order. For each step, read the referenced SKILL.md and follow its instructions exactly as if that skill had been invoked with the given arguments.
@@ -105,21 +105,46 @@ Arguments: Auth,POST:/auth/register:RegisterRequest(username:string,email:string
 
 ---
 
-## Checkpoint — stop here
+## Checkpoint — pause for source generation
 
-After completing step 10, print this message and do not continue:
+After completing step 10, print this message and wait for the user to confirm before continuing:
 
 ---
-Scaffold complete (steps 1–10). All domain, adapter, and contract files have been generated.
-
-One manual step required before the REST controller can be created:
+Steps 1–10 complete. One manual step is required before proceeding:
 
   cd springboot-hexagonal-skeleton
   mvn generate-sources -pl driving/rest-api
 
-This generates the AuthApi interface from api-spec.yaml into target/generated-sources. Once that has run, execute:
+This generates the AuthApi interface from api-spec.yaml into target/generated-sources.
+Reply when done to continue with steps 11 and 12.
+---
 
-  /make-rest-adapter Auth,Auth,AuthServicePort
+Do not proceed to step 11 until the user confirms they have run mvn generate-sources.
 
-to create the REST controller and mapper.
+---
+
+## Step 11 — REST adapter
+
+Read and execute: .claude/skills/make-rest-adapter/SKILL.md
+
+Arguments: Auth,Auth,AuthServicePort
+
+---
+
+## Step 12 — Implement use case methods
+
+Read and execute: .claude/skills/implement-use-case/SKILL.md
+
+Arguments: AuthServiceUseCase
+
+---
+
+## Done
+
+After completing step 12, print:
+
+---
+Scaffold complete. All endpoints are fully functional.
+The three auth endpoints (POST /auth/register, /auth/login, /auth/refresh) are wired end-to-end.
+Start the application with docker-compose up -d (PostgreSQL) then mvn spring-boot:run -pl boot.
 ---
