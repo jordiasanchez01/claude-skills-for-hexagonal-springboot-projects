@@ -69,6 +69,11 @@ public class JwtTokenProviderAdapter implements TokenGeneratorPort, TokenValidat
     }
 
     @Override
+    public long getAccessExpirationMs() {
+        return accessExpirationMs;
+    }
+
+    @Override
     public boolean isTokenExpired(String token) {
         return Jwts.parser()
                 .verifyWith(getKey())
