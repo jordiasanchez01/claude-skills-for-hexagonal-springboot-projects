@@ -24,6 +24,7 @@ These are all available skills and what they do:
 | Skill | Purpose |
 |---|---|
 | `scaffold-app` | **Top-level orchestrator.** Full app from scratch: calls scaffold-project, scaffold-auth, then scaffold-crud for each entity. |
+| `scaffold-from-contract` | **Contract-first orchestrator.** Reads an existing api-spec.yaml (resolves multi-file $ref chains), discovers entities from paths, derives fields from request schemas, scaffolds all hexagonal layers. Runs after scaffold-auth (calls it if needed). Handles User model conflicts additively. |
 | `scaffold-auth` | **Auth orchestrator.** Wires the complete JWT auth feature end-to-end (calls scaffold-project as its Step 0). |
 | `scaffold-crud` | **CRUD orchestrator.** Scaffolds all layers for one domain entity: model, migration, exceptions, ports, commands, use case, adapter, OpenAPI contract, REST adapter. |
 | `scaffold-project` | Creates every missing Maven multi-module infrastructure file. Idempotent — safe to run at any time. |
@@ -44,11 +45,26 @@ These are all available skills and what they do:
 
 ## Scenario Detection
 
-Determine which scenario applies from the user's request, then execute the corresponding skill.
+**Always check the filesystem before choosing a scenario.** Do not route based on the user's words alone. Run these two checks first:
+
+```
+CHECK_A  Does springboot-hexagonal-skeleton/driving/rest-api/src/main/resources/contracts/api-spec.yaml exist?
+CHECK_B  Does springboot-hexagonal-skeleton/application/src/main/java/com/laberit/archetype/services/AuthServiceUseCase.java exist?
+```
+
+Use the results of both checks together with the user's intent to select the scenario below. **CHECK_A takes priority over everything** — if the contract file exists, always use Scenario D regardless of how the user describes the request (even if they say "from scratch", "new project", or similar).
+
+| CHECK_A (contract exists) | CHECK_B (auth scaffolded) | User intent | Scenario |
+|---|---|---|---|
+| Yes | any | any | **D** |
+| No | No | provides entity fields | **A** |
+| No | No | no entity fields given | **C** |
+| No | Yes | mentions new entity | **B** |
+| No | Yes | no new entity | ask the user to clarify |
 
 ### Scenario A — Full application from scratch
 
-**Triggers:** empty Maven project, starting fresh, no existing hexagonal structure.
+**Condition:** contract does NOT exist, project is NOT scaffolded, user provides entity field definitions.
 
 Read and execute: `.claude/skills/scaffold-app/SKILL.md`
 
@@ -58,7 +74,7 @@ scaffold-app is self-contained: it calls scaffold-project, scaffold-auth, and sc
 
 ### Scenario B — Add one or more CRUD entities to an existing project
 
-**Triggers:** auth already exists, project already scaffolded, user wants to add a new domain entity.
+**Condition:** contract does NOT exist, auth IS already scaffolded, user provides a new entity definition.
 
 For each entity, read and execute: `.claude/skills/scaffold-crud/SKILL.md`
 
@@ -66,21 +82,31 @@ Pass one entity definition per execution.
 
 ### Scenario C — Auth scaffold only
 
-**Triggers:** user wants only JWT authentication, no domain entities yet.
+**Condition:** contract does NOT exist, project is NOT scaffolded, user provides no entity definitions.
 
 Read and execute: `.claude/skills/scaffold-auth/SKILL.md`
 
 No arguments required.
 
-### Scenario D — Individual layer generation
+### Scenario D — Scaffold from existing OpenAPI contract
 
-**Triggers:** user asks for a specific layer (e.g. "add a driven port", "generate commands for X").
+**Condition:** `api-spec.yaml` EXISTS in the contracts directory. This wins over all other scenarios.
+
+Read and execute: `.claude/skills/scaffold-from-contract/SKILL.md`
+
+No arguments. The skill reads the contract directory automatically, resolves any `$ref` chains to other `.yaml` files, discovers entities from paths, derives field types from request schemas, and scaffolds all layers. It calls scaffold-auth first if not already run, and handles source generation checkpoints internally — do not add extra checkpoints of your own.
+
+### Scenario E — Individual layer generation
+
+**Condition:** user explicitly asks for a single specific layer (e.g. "add a driven port for X", "generate the commands for Y").
 
 Read and execute the specific skill that matches (e.g. `gen-driven-port`, `gen-commands`).
 
 ---
 
 ## Input Format
+
+**Scenarios A, B, C** take entity definitions as arguments. **Scenario D** takes no arguments — it reads the contract directory directly. **Scenario E** passes arguments as required by the individual skill.
 
 Entity definitions follow this format:
 
@@ -109,24 +135,28 @@ Validate before executing:
 
 ## Checkpoints
 
-Two checkpoints require a pause for manual source generation. The skills define the exact checkpoint message — print it verbatim and **wait for the user to confirm** before continuing.
+Checkpoints pause execution so the user can run `mvn generate-sources -pl driving/rest-api`, which compiles OpenAPI contracts into Java interfaces that the REST adapters depend on. **Each skill manages its own checkpoints** — follow exactly what the skill says and do not add extra pauses of your own.
 
-**When a checkpoint is reached:**
+**When a skill reaches a checkpoint:**
 1. Print the checkpoint message exactly as written in the skill
 2. Stop all execution
 3. Resume only after the user replies
 
-The command to run at each checkpoint:
+**Checkpoint count by scenario:**
+
+| Scenario | Checkpoints |
+|---|---|
+| A (scaffold-app) | One per entity + one for auth = N+1 total |
+| B (scaffold-crud) | One per entity |
+| C (scaffold-auth) | One |
+| D (scaffold-from-contract, auth pre-existing) | One — after all entity layers, before REST adapters |
+| D (scaffold-from-contract, auth NOT pre-existing) | One — scaffold-auth's checkpoint compiles everything; scaffold-from-contract's own checkpoint is skipped automatically |
+
+The command at every checkpoint is:
 ```
 cd springboot-hexagonal-skeleton
 mvn generate-sources -pl driving/rest-api
 ```
-
-This generates the OpenAPI-derived Java interfaces into `target/generated-sources` before the REST adapter can be created.
-
-Checkpoints occur:
-1. After scaffold-auth generates the auth OpenAPI contract (before the auth REST adapter)
-2. After scaffold-crud generates each entity's OpenAPI contract (before each entity REST adapter)
 
 ---
 
