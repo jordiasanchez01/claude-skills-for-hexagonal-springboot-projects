@@ -4,6 +4,7 @@ description: |
   CRUD orchestrator. Scaffolds a complete REST CRUD feature for a new domain entity: domain model, SQL migration, domain exceptions with HTTP error mappings, driven repository port, command records, driving service port, use case with full CRUD logic, JPA persistence adapter, OpenAPI contract (POST create, GET by id, GET all, PATCH update, DELETE by id, DELETE all), and REST adapter.
   Usage: scaffold-crud EntityName,Type:field,Type:field,...
   Example: scaffold-crud Product,String:name,String:description,double:price,int:quantity,boolean:active
+  Prerequisite: scaffold-auth must have been run first. CRUD endpoints fall under anyRequest().authenticated() in SecurityConfig, so they require a valid JWT to be accessible. Without scaffold-auth the real JwtAuthenticationFilter is not wired and every CRUD request returns 401.
 ---
 
 ## Parse arguments

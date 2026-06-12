@@ -1,2 +1,1 @@
--- Baseline migration for a new project.
--- Add the first real table migration as V1.1.0__create_<name>_table.sql.
+-- Baseline migration. Add the first real table migration as V1.1.0__create_<name>_table.sql.

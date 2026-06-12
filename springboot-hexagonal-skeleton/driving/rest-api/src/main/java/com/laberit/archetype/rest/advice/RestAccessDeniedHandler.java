@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.time.OffsetDateTime;
-import java.util.Collections;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -20,18 +20,18 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
     private final ObjectMapper objectMapper;
 
     @Override
-    public void handle(HttpServletRequest request,
-                       HttpServletResponse response,
+    public void handle(HttpServletRequest request, HttpServletResponse response,
                        AccessDeniedException accessDeniedException) throws IOException {
-        GlobalControllerAdvice.ErrorResponse body = new GlobalControllerAdvice.ErrorResponse(
+        GlobalControllerAdvice.ErrorResponse errorResponse =
+            new GlobalControllerAdvice.ErrorResponse(
                 ErrorCatalog.ACCESS_DENIED.getCode(),
                 ErrorCatalog.ACCESS_DENIED.getMessage(),
-                Collections.singletonList(accessDeniedException.getMessage()),
+                List.of(),
                 OffsetDateTime.now()
-        );
+            );
 
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(response.getOutputStream(), body);
+        objectMapper.writeValue(response.getWriter(), errorResponse);
     }
 }

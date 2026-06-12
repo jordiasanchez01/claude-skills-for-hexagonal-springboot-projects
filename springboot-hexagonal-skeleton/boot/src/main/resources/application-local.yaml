@@ -17,8 +17,8 @@ spring:
 security:
   jwt:
     secret: "archetype-local-secret-key-must-be-at-least-256-bits-long-hmac-sha256"
-    access-expiration-ms: 900000        # 15m
-    refresh-expiration-ms: 604800000    # 7d
+    access-expiration-ms: 900000
+    refresh-expiration-ms: 604800000
 
 logging:
   level:
