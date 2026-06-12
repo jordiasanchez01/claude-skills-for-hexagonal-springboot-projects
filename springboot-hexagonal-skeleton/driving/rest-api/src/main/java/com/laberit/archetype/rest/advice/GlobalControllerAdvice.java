@@ -2,8 +2,8 @@ package com.laberit.archetype.rest.advice;
 
 import com.laberit.archetype.domain.exception.InvalidCredentialsException;
 import com.laberit.archetype.domain.exception.InvalidTokenException;
-import com.laberit.archetype.domain.exception.PetAlreadyExistsException;
-import com.laberit.archetype.domain.exception.PetNotFoundException;
+import com.laberit.archetype.domain.exception.SuperheroAlreadyExistsException;
+import com.laberit.archetype.domain.exception.SuperheroNotFoundException;
 import com.laberit.archetype.domain.exception.UserAlreadyExistsException;
 import com.laberit.archetype.domain.exception.UserNotFoundException;
 import lombok.extern.slf4j.Slf4j;
@@ -57,14 +57,14 @@ public class GlobalControllerAdvice {
     }
 
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    @ExceptionHandler(PetNotFoundException.class)
-    public ErrorResponse handlePetNotFound(PetNotFoundException ex) {
-        return error(ErrorCatalog.PET_NOT_FOUND, List.of(ex.getMessage()));
+    @ExceptionHandler(SuperheroNotFoundException.class)
+    public ErrorResponse handleSuperheroNotFound(SuperheroNotFoundException ex) {
+        return error(ErrorCatalog.SUPERHERO_NOT_FOUND, List.of(ex.getMessage()));
     }
 
     @ResponseStatus(HttpStatus.CONFLICT)
-    @ExceptionHandler(PetAlreadyExistsException.class)
-    public ErrorResponse handlePetAlreadyExists(PetAlreadyExistsException ex) {
-        return error(ErrorCatalog.PET_ALREADY_EXISTS, List.of(ex.getMessage()));
+    @ExceptionHandler(SuperheroAlreadyExistsException.class)
+    public ErrorResponse handleSuperheroAlreadyExists(SuperheroAlreadyExistsException ex) {
+        return error(ErrorCatalog.SUPERHERO_ALREADY_EXISTS, List.of(ex.getMessage()));
     }
 }

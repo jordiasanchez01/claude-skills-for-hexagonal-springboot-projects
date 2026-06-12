@@ -28,27 +28,28 @@ public class AuthServiceUseCase implements AuthServicePort {
     @Override
     public AuthToken registerUser(RegisterUserCommand command) {
         if (userRepositoryPort.existsByUsername(command.username())) {
-            throw new UserAlreadyExistsException("Username already taken: " + command.username());
+            throw new UserAlreadyExistsException("Username already exists: " + command.username());
         }
         if (userRepositoryPort.existsByEmail(command.email())) {
-            throw new UserAlreadyExistsException("Email already in use: " + command.email());
+            throw new UserAlreadyExistsException("Email already exists: " + command.email());
         }
 
         User user = User.builder()
-            .username(command.username())
-            .email(command.email())
-            .passwordHash(passwordEncoderPort.encode(command.password()))
-            .enabled(true)
-            .build();
+                .username(command.username())
+                .email(command.email())
+                .passwordHash(passwordEncoderPort.encode(command.password()))
+                .enabled(true)
+                .build();
 
         userRepositoryPort.save(user);
+
         return buildAuthToken(command.username());
     }
 
     @Override
     public AuthToken login(LoginCommand command) {
         User user = userRepositoryPort.findByUsername(command.username())
-            .orElseThrow(() -> new InvalidCredentialsException("Invalid username or password"));
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid username or password"));
 
         if (!user.isEnabled()) {
             throw new InvalidCredentialsException("Account is disabled");
@@ -70,17 +71,17 @@ public class AuthServiceUseCase implements AuthServicePort {
         String username = tokenValidatorPort.extractUsername(command.refreshToken());
 
         userRepositoryPort.findByUsername(username)
-            .filter(User::isEnabled)
-            .orElseThrow(() -> new InvalidTokenException("User not found or account disabled"));
+                .filter(User::isEnabled)
+                .orElseThrow(() -> new InvalidTokenException("User not found or account disabled"));
 
         return buildAuthToken(username);
     }
 
     private AuthToken buildAuthToken(String username) {
         return new AuthToken(
-            tokenGeneratorPort.generateAccessToken(username),
-            tokenGeneratorPort.generateRefreshToken(username),
-            tokenGeneratorPort.getAccessExpirationMs() / 1000
+                tokenGeneratorPort.generateAccessToken(username),
+                tokenGeneratorPort.generateRefreshToken(username),
+                tokenGeneratorPort.getAccessExpirationMs() / 1000
         );
     }
 }

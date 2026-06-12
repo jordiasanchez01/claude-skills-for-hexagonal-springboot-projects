@@ -10,6 +10,6 @@ public class OpenApiResourceConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/docs/v1/**")
-            .addResourceLocations("classpath:/contracts/");
+                .addResourceLocations("classpath:/contracts/");
     }
 }

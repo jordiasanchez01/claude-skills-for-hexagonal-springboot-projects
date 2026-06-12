@@ -22,16 +22,15 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,
                        AccessDeniedException accessDeniedException) throws IOException {
-        GlobalControllerAdvice.ErrorResponse errorResponse =
-            new GlobalControllerAdvice.ErrorResponse(
-                ErrorCatalog.ACCESS_DENIED.getCode(),
-                ErrorCatalog.ACCESS_DENIED.getMessage(),
-                List.of(),
-                OffsetDateTime.now()
-            );
+        GlobalControllerAdvice.ErrorResponse body = new GlobalControllerAdvice.ErrorResponse(
+            ErrorCatalog.ACCESS_DENIED.getCode(),
+            ErrorCatalog.ACCESS_DENIED.getMessage(),
+            List.of(),
+            OffsetDateTime.now()
+        );
 
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(response.getWriter(), errorResponse);
+        objectMapper.writeValue(response.getOutputStream(), body);
     }
 }

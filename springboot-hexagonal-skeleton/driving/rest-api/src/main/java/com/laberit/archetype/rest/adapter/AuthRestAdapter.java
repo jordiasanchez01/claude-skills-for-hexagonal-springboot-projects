@@ -1,5 +1,6 @@
 package com.laberit.archetype.rest.adapter;
 
+import com.laberit.archetype.domain.model.AuthToken;
 import com.laberit.archetype.ports.driving.AuthServicePort;
 import com.laberit.archetype.rest.generated.api.AuthApi;
 import com.laberit.archetype.rest.generated.model.AuthTokenResponse;
@@ -8,7 +9,6 @@ import com.laberit.archetype.rest.generated.model.RefreshTokenRequest;
 import com.laberit.archetype.rest.generated.model.RegisterRequest;
 import com.laberit.archetype.rest.mapper.AuthRestMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -17,29 +17,23 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthRestAdapter implements AuthApi {
 
     private final AuthServicePort authServicePort;
-    private final AuthRestMapper mapper;
+    private final AuthRestMapper authRestMapper;
 
     @Override
     public ResponseEntity<AuthTokenResponse> register(RegisterRequest registerRequest) {
-        AuthTokenResponse response = mapper.toAuthTokenResponse(
-            authServicePort.registerUser(mapper.toRegisterUserCommand(registerRequest))
-        );
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        AuthToken token = authServicePort.registerUser(authRestMapper.toRegisterUserCommand(registerRequest));
+        return ResponseEntity.ok(authRestMapper.toAuthTokenResponse(token));
     }
 
     @Override
     public ResponseEntity<AuthTokenResponse> login(LoginRequest loginRequest) {
-        AuthTokenResponse response = mapper.toAuthTokenResponse(
-            authServicePort.login(mapper.toLoginCommand(loginRequest))
-        );
-        return ResponseEntity.ok(response);
+        AuthToken token = authServicePort.login(authRestMapper.toLoginCommand(loginRequest));
+        return ResponseEntity.ok(authRestMapper.toAuthTokenResponse(token));
     }
 
     @Override
-    public ResponseEntity<AuthTokenResponse> refresh(RefreshTokenRequest refreshTokenRequest) {
-        AuthTokenResponse response = mapper.toAuthTokenResponse(
-            authServicePort.refreshToken(mapper.toRefreshTokenCommand(refreshTokenRequest))
-        );
-        return ResponseEntity.ok(response);
+    public ResponseEntity<AuthTokenResponse> refreshToken(RefreshTokenRequest refreshTokenRequest) {
+        AuthToken token = authServicePort.refreshToken(authRestMapper.toRefreshTokenCommand(refreshTokenRequest));
+        return ResponseEntity.ok(authRestMapper.toAuthTokenResponse(token));
     }
 }

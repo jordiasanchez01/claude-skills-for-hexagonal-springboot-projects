@@ -32,11 +32,11 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
         String detail = (String) request.getAttribute(AUTH_ERROR_DETAILS_ATTRIBUTE);
         List<String> details = detail != null ? List.of(detail) : List.of();
 
-        GlobalControllerAdvice.ErrorResponse errorResponse =
+        GlobalControllerAdvice.ErrorResponse body =
             new GlobalControllerAdvice.ErrorResponse(catalog.getCode(), catalog.getMessage(), details, OffsetDateTime.now());
 
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(response.getWriter(), errorResponse);
+        objectMapper.writeValue(response.getOutputStream(), body);
     }
 }

@@ -2,6 +2,7 @@ package com.laberit.archetype.security.adapter;
 
 import com.laberit.archetype.ports.driven.UserRepositoryPort;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -18,11 +19,11 @@ public class UserDetailsServiceAdapter implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) {
         return userRepositoryPort.findByUsername(username)
-            .map(user -> org.springframework.security.core.userdetails.User
-                .withUsername(user.getUsername())
-                .password(user.getPasswordHash())
-                .authorities(Collections.emptyList())
-                .build())
-            .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+                .map(user -> User
+                        .withUsername(user.getUsername())
+                        .password(user.getPasswordHash())
+                        .authorities(Collections.emptyList())
+                        .build())
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
     }
 }

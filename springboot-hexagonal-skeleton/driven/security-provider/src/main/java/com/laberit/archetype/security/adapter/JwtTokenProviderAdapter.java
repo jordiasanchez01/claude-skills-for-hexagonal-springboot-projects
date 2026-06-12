@@ -31,21 +31,26 @@ public class JwtTokenProviderAdapter implements TokenGeneratorPort, TokenValidat
     @Override
     public String generateAccessToken(String username) {
         return Jwts.builder()
-            .subject(username)
-            .issuedAt(new Date())
-            .expiration(new Date(System.currentTimeMillis() + accessExpirationMs))
-            .signWith(getKey())
-            .compact();
+                .subject(username)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + accessExpirationMs))
+                .signWith(getKey())
+                .compact();
     }
 
     @Override
     public String generateRefreshToken(String username) {
         return Jwts.builder()
-            .subject(username)
-            .issuedAt(new Date())
-            .expiration(new Date(System.currentTimeMillis() + refreshExpirationMs))
-            .signWith(getKey())
-            .compact();
+                .subject(username)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + refreshExpirationMs))
+                .signWith(getKey())
+                .compact();
+    }
+
+    @Override
+    public long getAccessExpirationMs() {
+        return accessExpirationMs;
     }
 
     @Override
@@ -66,10 +71,5 @@ public class JwtTokenProviderAdapter implements TokenGeneratorPort, TokenValidat
     @Override
     public boolean isTokenExpired(String token) {
         return Jwts.parser().verifyWith(getKey()).build().parseSignedClaims(token).getPayload().getExpiration().before(new Date());
-    }
-
-    @Override
-    public long getAccessExpirationMs() {
-        return accessExpirationMs;
     }
 }
