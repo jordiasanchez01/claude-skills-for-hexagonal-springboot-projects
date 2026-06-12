@@ -1,9 +1,9 @@
 ---
-name: make-use-case
+name: gen-use-case
 description: |
   Creates a use-case service class in application/services/.
-  Usage: make-use-case ServiceName,DrivingPortName,drivenPort1,drivenPort2,...
-  Example: make-use-case AuthService,AuthServicePort,UserRepositoryPort,PasswordEncoderPort,TokenGeneratorPort
+  Usage: gen-use-case ServiceName,DrivingPortName,drivenPort1,drivenPort2,...
+  Example: gen-use-case AuthService,AuthServicePort,UserRepositoryPort,PasswordEncoderPort,TokenGeneratorPort
 ---
 
 Parse $ARGUMENTS:
@@ -12,7 +12,7 @@ Parse $ARGUMENTS:
 - Remaining tokens: driven port interfaces injected as dependencies
 
 Validate:
-- Fewer than 3 tokens → stop: "Provide service name, driving port, and at least one driven port. Example: make-use-case AuthService,AuthServicePort,UserRepositoryPort,PasswordEncoderPort"
+- Fewer than 3 tokens → stop: "Provide service name, driving port, and at least one driven port. Example: gen-use-case AuthService,AuthServicePort,UserRepositoryPort,PasswordEncoderPort"
 
 Create the file at:
 springboot-hexagonal-skeleton/application/src/main/java/com/laberit/archetype/services/<ServiceName>UseCase.java

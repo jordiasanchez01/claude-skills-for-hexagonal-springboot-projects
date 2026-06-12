@@ -1,19 +1,19 @@
 ---
-name: make-rest-adapter
+name: gen-rest-adapter
 description: |
   Creates a MapStruct mapper and REST controller adapter implementing a generated OpenAPI interface.
-  Usage: make-rest-adapter ControllerName,ApiTag,ServicePortName
-  Example: make-rest-adapter Auth,Auth,AuthServicePort
-  Prerequisites: make-api-contract must have been run and mvn generate-sources must have been executed so the generated interface exists in target/generated-sources.
+  Usage: gen-rest-adapter ControllerName,ApiTag,ServicePortName
+  Example: gen-rest-adapter Auth,Auth,AuthServicePort
+  Prerequisites: gen-api-contract must have been run and mvn generate-sources must have been executed so the generated interface exists in target/generated-sources.
 ---
 
 Parse $ARGUMENTS:
 - First token: controller base name (e.g. Auth → AuthRestAdapter.java and AuthRestMapper.java)
-- Second token: API tag matching what was passed to make-api-contract (e.g. Auth → generated interface is AuthApi at com.laberit.archetype.rest.generated.api.AuthApi)
+- Second token: API tag matching what was passed to gen-api-contract (e.g. Auth → generated interface is AuthApi at com.laberit.archetype.rest.generated.api.AuthApi)
 - Third token: service port to delegate to (e.g. AuthServicePort)
 
 Validate:
-- Fewer than 3 tokens → stop: "Provide controller name, API tag, and service port. Example: make-rest-adapter Auth,Auth,AuthServicePort"
+- Fewer than 3 tokens → stop: "Provide controller name, API tag, and service port. Example: gen-rest-adapter Auth,Auth,AuthServicePort"
 
 Read the generated API interface to discover its method signatures and parameter types:
 springboot-hexagonal-skeleton/driving/rest-api/target/generated-sources/openapi/com/laberit/archetype/rest/generated/api/<ApiTag>Api.java

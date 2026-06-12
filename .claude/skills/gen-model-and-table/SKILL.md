@@ -1,9 +1,9 @@
 ---
-name: make-model-and-table
+name: gen-model-and-table
 description: |
   Creates a Lombok-annotated Java domain model class and a new Flyway SQL migration for this project.
-  Usage: make-model-and-table ClassName,Type:fieldName,Type:fieldName,...
-  Example: make-model-and-table Product,String:productName,int:quantity,double:price,boolean:isActive
+  Usage: gen-model-and-table ClassName,Type:fieldName,Type:fieldName,...
+  Example: gen-model-and-table Product,String:productName,int:quantity,double:price,boolean:isActive
   Fields use comma-separated Type:fieldName notation. No spaces allowed.
 ---
 
@@ -12,7 +12,7 @@ Parse $ARGUMENTS as a comma-separated list:
 - Every subsequent token must match the pattern Type:fieldName (e.g. String:productName, int:quantity)
 
 Before generating anything, validate the input:
-- If fewer than 2 tokens are found, stop and say: "Please provide at least a class name and one field. Example: make-model-and-table Product,String:productName,int:quantity"
+- If fewer than 2 tokens are found, stop and say: "Please provide at least a class name and one field. Example: gen-model-and-table Product,String:productName,int:quantity"
 - If any token after the first does not match the Type:fieldName pattern, list the offending tokens and ask the user to correct them before proceeding.
 
 ---

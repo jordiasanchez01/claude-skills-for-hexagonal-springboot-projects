@@ -1,5 +1,5 @@
 ---
-name: make-jwt-provider
+name: gen-jwt-provider
 description: |
   One-time setup skill. Generates the full JWT security infrastructure: JwtTokenProviderAdapter (TokenGeneratorPort + TokenValidatorPort), PasswordEncoderAdapter (PasswordEncoderPort), UserDetailsServiceAdapter (UserDetailsService), and adds spring-security-core to the security-provider pom.
   No arguments required.

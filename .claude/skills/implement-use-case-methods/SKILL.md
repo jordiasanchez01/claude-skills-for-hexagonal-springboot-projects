@@ -1,5 +1,5 @@
 ---
-name: implement-use-case
+name: implement-use-case-methods
 description: |
   Reads a use-case stub class and implements all UnsupportedOperationException stub methods with working logic.
   Infers intent from method names, command fields, return types, and available port operations.

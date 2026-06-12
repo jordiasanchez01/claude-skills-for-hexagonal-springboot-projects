@@ -1,10 +1,10 @@
 ---
-name: make-driving-port
+name: gen-driving-port
 description: |
   Creates a driving port interface and its command records in the application module.
-  Usage: make-driving-port ServicePortName,CommandName:Type:field:Type:field,...
+  Usage: gen-driving-port ServicePortName,CommandName:Type:field:Type:field,...
   Each command after the port name is CommandName:Type1:field1:Type2:field2...
-  Example: make-driving-port AuthServicePort,RegisterUserCommand:String:username:String:email:String:password,LoginCommand:String:username:String:password,RefreshTokenCommand:String:refreshToken
+  Example: gen-driving-port AuthServicePort,RegisterUserCommand:String:username:String:email:String:password,LoginCommand:String:username:String:password,RefreshTokenCommand:String:refreshToken
 ---
 
 Parse $ARGUMENTS:

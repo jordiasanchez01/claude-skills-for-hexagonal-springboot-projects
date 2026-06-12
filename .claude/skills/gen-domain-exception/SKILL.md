@@ -1,15 +1,15 @@
 ---
-name: make-domain-exception
+name: gen-domain-exception
 description: |
   Creates a domain exception class in application/domain/exception/.
-  Usage: make-domain-exception ExceptionName
-  Example: make-domain-exception UserNotFoundException
+  Usage: gen-domain-exception ExceptionName
+  Example: gen-domain-exception UserNotFoundException
 ---
 
 Parse $ARGUMENTS as a single PascalCase class name.
 
 Validate:
-- If empty or blank, stop and say: "Provide an exception class name. Example: make-domain-exception UserNotFoundException"
+- If empty or blank, stop and say: "Provide an exception class name. Example: gen-domain-exception UserNotFoundException"
 
 Create the file at:
 springboot-hexagonal-skeleton/application/src/main/java/com/laberit/archetype/domain/exception/<ExceptionName>.java

@@ -1,9 +1,9 @@
 ---
-name: make-api-contract
+name: gen-api-contract
 description: |
   Adds paths and request/response schemas to api-spec.yaml (contract-first).
-  Usage: make-api-contract Tag,METHOD:path:RequestSchema(field:type,...):ResponseSchema(field:type,...),...
-  Example: make-api-contract Auth,POST:/auth/login:LoginRequest(username:string,password:string):AuthTokenResponse(accessToken:string,refreshToken:string,expiresIn:integer),POST:/auth/register:RegisterRequest(username:string,email:string,password:string):AuthTokenResponse
+  Usage: gen-api-contract Tag,METHOD:path:RequestSchema(field:type,...):ResponseSchema(field:type,...),...
+  Example: gen-api-contract Auth,POST:/auth/login:LoginRequest(username:string,password:string):AuthTokenResponse(accessToken:string,refreshToken:string,expiresIn:integer),POST:/auth/register:RegisterRequest(username:string,email:string,password:string):AuthTokenResponse
   Omit the schema fields if the schema already exists in the file. 204 endpoints need no response schema.
 ---
 
@@ -14,7 +14,7 @@ Parse $ARGUMENTS:
   - ResponseSchemaName and fields: omit for 204 no-content endpoints; omit fields if schema already defined
 
 Validate:
-- Fewer than 2 tokens → stop: "Provide a tag and at least one endpoint. Example: make-api-contract Auth,POST:/auth/login:LoginRequest(username:string,password:string):AuthTokenResponse(accessToken:string,refreshToken:string)"
+- Fewer than 2 tokens → stop: "Provide a tag and at least one endpoint. Example: gen-api-contract Auth,POST:/auth/login:LoginRequest(username:string,password:string):AuthTokenResponse(accessToken:string,refreshToken:string)"
 
 Open and edit:
 springboot-hexagonal-skeleton/driving/rest-api/src/main/resources/contracts/api-spec.yaml
@@ -46,4 +46,4 @@ Apply the following changes (preserve all existing content — only add new entr
 4. Maintain valid OpenAPI 3.0.1 YAML indentation and structure.
 
 After editing the file, print:
-"api-spec.yaml updated. Run 'mvn generate-sources -pl driving/rest-api' from the project root to regenerate the API interfaces before running /make-rest-adapter."
+"api-spec.yaml updated. Run 'mvn generate-sources -pl driving/rest-api' from the project root to regenerate the API interfaces before running /gen-rest-adapter."

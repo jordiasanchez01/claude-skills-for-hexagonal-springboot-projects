@@ -1,16 +1,16 @@
 ---
-name: make-repository-adapter
+name: gen-repository-adapter
 description: |
   Creates the full JPA persistence stack for a domain model: JPA entity, Spring Data repository, MapStruct mapper, and repository adapter implementing the domain port.
-  Usage: make-repository-adapter EntityName
-  Example: make-repository-adapter User
-  Prerequisites: run make-model-and-table for EntityName first. Run make-driven-port for EntityNameRepositoryPort first.
+  Usage: gen-repository-adapter EntityName
+  Example: gen-repository-adapter User
+  Prerequisites: run gen-model-and-table for EntityName first. Run gen-driven-port for EntityNameRepositoryPort first.
 ---
 
 Parse $ARGUMENTS as a single PascalCase entity name.
 
 Validate:
-- If empty, stop: "Provide an entity name. Example: make-repository-adapter User"
+- If empty, stop: "Provide an entity name. Example: gen-repository-adapter User"
 
 Read the domain model to discover its fields:
 springboot-hexagonal-skeleton/application/src/main/java/com/laberit/archetype/domain/model/<EntityName>.java

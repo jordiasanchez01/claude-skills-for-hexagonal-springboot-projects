@@ -1,9 +1,9 @@
 ---
-name: make-driven-port
+name: gen-driven-port
 description: |
   Creates a driven port interface in application/ports/driven/.
-  Usage: make-driven-port InterfaceName,ReturnType:methodName(ParamType paramName),...
-  Example: make-driven-port UserRepositoryPort,User:save(User user),Optional<User>:findByUsername(String username),boolean:existsByUsername(String username)
+  Usage: gen-driven-port InterfaceName,ReturnType:methodName(ParamType paramName),...
+  Example: gen-driven-port UserRepositoryPort,User:save(User user),Optional<User>:findByUsername(String username),boolean:existsByUsername(String username)
   Interfaces whose names contain "Token" or "Jwt" are automatically placed in the token/ subpackage.
 ---
 
@@ -12,7 +12,7 @@ Parse $ARGUMENTS:
 - Remaining tokens: method signatures in format ReturnType:methodName(ParamType paramName,...)
 
 Validate:
-- Fewer than 2 tokens → stop: "Provide interface name and at least one method. Example: make-driven-port UserRepositoryPort,User:save(User user)"
+- Fewer than 2 tokens → stop: "Provide interface name and at least one method. Example: gen-driven-port UserRepositoryPort,User:save(User user)"
 
 Determine placement:
 - If InterfaceName contains "Token" or "Jwt" → subpackage token, package suffix .token, path subfolder token/

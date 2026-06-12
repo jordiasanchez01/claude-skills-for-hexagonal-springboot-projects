@@ -3,7 +3,7 @@ name: wire-jwt-filter
 description: |
   One-time setup skill. Replaces the JwtAuthenticationFilter stub with a real implementation that validates Bearer tokens using TokenValidatorPort and populates the SecurityContext.
   No arguments required.
-  Prerequisites: TokenValidatorPort must exist in application/ports/driven/token/. make-jwt-provider must have been run so there is a concrete implementation to inject.
+  Prerequisites: TokenValidatorPort must exist in application/ports/driven/token/. gen-jwt-provider must have been run so there is a concrete implementation to inject.
 ---
 
 No argument parsing needed.
