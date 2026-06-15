@@ -50,7 +50,7 @@ The SQL must:
   - String          → VARCHAR(255)
   - int/Integer     → INT
   - long/Long       → BIGINT
-  - double/Double   → DECIMAL(10,2)
+  - double/Double   → DOUBLE PRECISION
   - BigDecimal      → DECIMAL(19,2)
   - boolean/Boolean → BOOLEAN
   - LocalDate       → DATE

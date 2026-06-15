@@ -19,7 +19,7 @@ Validate:
 
 **Double field warning:** Scan the field list for `double` or `Double` types. For each one found, print before proceeding (do not stop — informational only):
 
-> ⚠ Warning: `{EntityName}.{fieldName}` is typed `Double`. `Double` loses decimal precision and causes a JPA schema validation conflict at startup: Hibernate maps `Double` to `DOUBLE PRECISION` but the Flyway migration generates `DECIMAL(10,2)`. Consider `BigDecimal` instead — it maps cleanly to `DECIMAL(19,2)` end-to-end.
+> ⚠ Warning: `{EntityName}.{fieldName}` is typed `Double`. `Double` uses floating-point representation and cannot exactly store most decimal values — rounding errors accumulate silently, making it unsuitable for monetary amounts or any field where exact decimal precision matters. Consider `BigDecimal` instead — it maps to `DECIMAL(19,2)` in Postgres and is supported end-to-end.
 
 Derive all names used throughout this skill:
 
