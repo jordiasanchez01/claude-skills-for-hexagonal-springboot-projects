@@ -24,9 +24,9 @@ These are all available skills and what they do:
 | Skill | Purpose |
 |---|---|
 | `scaffold-app` | **Top-level orchestrator.** Full app from scratch: calls scaffold-project, scaffold-auth, then scaffold-crud for each entity. |
-| `scaffold-from-contract` | **Contract-first orchestrator.** Reads an existing api-spec.yaml (resolves multi-file $ref chains), discovers entities from paths, derives fields from request schemas, scaffolds all hexagonal layers. Runs after scaffold-auth (calls it if needed). Handles User model conflicts additively. |
+| `scaffold-from-contract` | **Contract-first orchestrator.** Reads an existing api-spec.yaml, discovers entities from paths, derives fields from request schemas, scaffolds all hexagonal layers using parallel subagents: Phase 0 (ErrorCatalog inline, sequential) → Phase 1 (domain-architect --contracts per entity, sequential for Flyway safety) → Phase 1b (commands + ports inline, parallel writes) → Phase 2 (application-service-builder + persistence-adapter-builder across all entities, fully parallel) → checkpoint → Phase 3 (rest-adapter-builder --tag per entity, fully parallel). |
 | `scaffold-auth` | **Auth orchestrator.** Wires the complete JWT auth feature end-to-end (calls scaffold-project as its Step 0). |
-| `scaffold-crud` | **CRUD orchestrator.** Scaffolds all layers for one domain entity: model, migration, exceptions, ports, commands, use case, adapter, OpenAPI contract, REST adapter. |
+| `scaffold-crud` | **CRUD orchestrator.** Scaffolds all layers for one domain entity using parallel subagents: Phase 1 (domain-architect) → Phase 2 (application-service-builder + persistence-adapter-builder + rest-adapter-builder in parallel) → checkpoint → Phase 3 (rest-adapter-builder). |
 | `scaffold-project` | Creates every missing Maven multi-module infrastructure file. Idempotent — safe to run at any time. |
 | `gen-model-and-table` | Domain model class + Flyway SQL migration. |
 | `gen-domain-exception` | Single domain exception class. |
@@ -40,6 +40,11 @@ These are all available skills and what they do:
 | `gen-jwt-provider` | JWT token provider, password encoder adapter, UserDetailsService adapter. |
 | `wire-jwt-filter` | Replaces the no-op JwtAuthenticationFilter stub with the real implementation. |
 | `implement-use-case-methods` | Replaces all UnsupportedOperationException stubs with working logic. |
+| **Subagent** | **Role (spawned by scaffold-crud)** |
+| `domain-architect` | Phase 1: domain model, SQL migration, exceptions, ErrorCatalog/Advice wiring, driven port, commands, driving port. |
+| `application-service-builder` | Phase 2: use case stub + full method implementation. Writes to application/services/. |
+| `persistence-adapter-builder` | Phase 2: JPA entity, Spring Data repo, MapStruct mapper, repository adapter. Writes to driven/postgres-repository/. |
+| `rest-adapter-builder` | Phase 2 (A): OpenAPI contract entries in api-spec.yaml. Phase 3 (B): REST mapper + controller after mvn generate-sources. |
 
 ---
 

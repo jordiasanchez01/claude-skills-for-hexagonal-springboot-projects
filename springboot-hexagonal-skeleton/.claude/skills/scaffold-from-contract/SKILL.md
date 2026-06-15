@@ -169,27 +169,25 @@ If there are new fields to add:
 
 If there are no new fields: print "User model is consistent with contract — no changes needed." and proceed.
 
-After conflict resolution, determine the User management operations (non-auth operations on `/users/*`) from the contract. These drive Steps 6e–6i for the User entity.
+After conflict resolution, determine the User management operations (non-auth operations on `/users/*`) from the contract. These drive Phase 1b (commands + driving port) and Phase 2 (application-service-builder) for the User entity.
 
 ---
 
 ## Step 6 — Scaffold each entity
 
-Process entities in catalogue order. For **Class A** entities run all sub-steps. For the **Class B** (User) entity skip sub-steps 6a–6d and start at 6e.
-
-Before constructing arguments for any sub-skill, derive these name variants:
+Before processing, derive the following name variants for **each entity** in the catalogue. These are used in all phases below.
 
 | Variable | Rule |
 |---|---|
 | **EntityName** | PascalCase entity name |
 | **entityLower** | first letter lowercased |
 | **entityUpper** | fully uppercased |
-| **EntityPlural** | apply scaffold-crud pluralisation to EntityName: consonant+y→ies; ends in s/x/z/ch/sh→add es; else add s |
+| **EntityPlural** | consonant+y→ies; ends in s/x/z/ch/sh→add es; else add s |
 | **entityPath** | `/{EntityPlural lowercased}` |
 | **fields** | `Type:fieldName,...` pairs from Step 4 |
 | **boxedFields** | same as fields with primitives boxed: int→Integer, long→Long, double→Double, float→Float, boolean→Boolean |
 
-Derive **operations** from the merged contract for this entity's paths:
+Derive the **operations** present in the contract for each entity:
 
 | Contract operation | Present? | Command to generate |
 |---|---|---|
@@ -202,76 +200,63 @@ Derive **operations** from the merged contract for this entity's paths:
 
 Only include commands for operations that are actually present in the contract.
 
-### Step 6a — Domain model and SQL migration
+---
 
-Read and execute: `.claude/skills/gen-model-and-table/SKILL.md`
+### Phase 0 — Error catalog wiring (inline, sequential)
 
-Arguments: `{EntityName},{fields}`
+For each **Class A** entity in catalogue order, update the two shared error-handling files. Process entities one at a time to avoid concurrent file modification.
 
-### Step 6b — Domain exceptions
-
-Read and execute `.claude/skills/gen-domain-exception/SKILL.md` twice:
-- Arguments: `{EntityName}NotFoundException`
-- Arguments: `{EntityName}AlreadyExistsException`
-
-### Step 6c — Register exception handlers
-
-**6c-i — ErrorCatalog**
-Open `driving/rest-api/src/main/java/com/laberit/archetype/rest/advice/ErrorCatalog.java`
-Add (skip if already present):
+**ErrorCatalog** — open `driving/rest-api/src/main/java/com/laberit/archetype/rest/advice/ErrorCatalog.java` and add (skip if already present):
 ```
-{ENTITY_UPPER}_NOT_FOUND("ERR_DOMAIN_404_{ENTITY_UPPER}", "{EntityName} not found"),
-{ENTITY_UPPER}_ALREADY_EXISTS("ERR_DOMAIN_409_{ENTITY_UPPER}", "{EntityName} already exists"),
+{entityUpper}_NOT_FOUND("ERR_DOMAIN_404_{entityUpper}", "{EntityName} not found"),
+{entityUpper}_ALREADY_EXISTS("ERR_DOMAIN_409_{entityUpper}", "{EntityName} already exists"),
 ```
 
-**6c-ii — GlobalControllerAdvice**
-Open `driving/rest-api/src/main/java/com/laberit/archetype/rest/advice/GlobalControllerAdvice.java`
-Add the following imports (skip if already present):
+**GlobalControllerAdvice** — open `driving/rest-api/src/main/java/com/laberit/archetype/rest/advice/GlobalControllerAdvice.java` and add the imports and handler methods (skip if already present):
 ```java
 import com.laberit.archetype.domain.exception.{EntityName}NotFoundException;
 import com.laberit.archetype.domain.exception.{EntityName}AlreadyExistsException;
-```
-Add the following handler methods inside the class (skip if already present):
-```java
+
 @ResponseStatus(HttpStatus.NOT_FOUND)
 @ExceptionHandler({EntityName}NotFoundException.class)
 public ErrorResponse handle{EntityName}NotFound({EntityName}NotFoundException ex) {
-    return error(ErrorCatalog.{ENTITY_UPPER}_NOT_FOUND, List.of(ex.getMessage()));
+    return error(ErrorCatalog.{entityUpper}_NOT_FOUND, List.of(ex.getMessage()));
 }
 
 @ResponseStatus(HttpStatus.CONFLICT)
 @ExceptionHandler({EntityName}AlreadyExistsException.class)
 public ErrorResponse handle{EntityName}AlreadyExists({EntityName}AlreadyExistsException ex) {
-    return error(ErrorCatalog.{ENTITY_UPPER}_ALREADY_EXISTS, List.of(ex.getMessage()));
+    return error(ErrorCatalog.{entityUpper}_ALREADY_EXISTS, List.of(ex.getMessage()));
 }
 ```
 
-### Step 6d — Driven port
+Class B (User) entities: skip Phase 0 — their handlers already exist from scaffold-auth.
 
-Read and execute: `.claude/skills/gen-driven-port/SKILL.md`
+---
 
-Arguments:
+### Phase 1 — Domain layers (sequential per entity)
+
+For each **Class A** entity in catalogue order, spawn agent `domain-architect` and wait for it to complete before spawning the next. Sequential ordering is required because Flyway migration version numbers are assigned by scanning the directory — concurrent agents would claim the same version slot.
+
+Prompt for each entity:
 ```
-{EntityName}RepositoryPort,{EntityName}:save({EntityName} entity),Optional<{EntityName}>:findById(Long id),List<{EntityName}>:findAll(),boolean:existsById(Long id),void:deleteById(Long id),void:deleteAll()
-```
-Always use the full standard repository method set regardless of which operations the contract defines. The use case needs the full persistence surface even if not all endpoints are exposed.
-
-### Step 6e — Command records
-
-Read and execute: `.claude/skills/gen-commands/SKILL.md`
-
-Arguments: the comma-separated list of command definitions derived from the **operations table** above (only those present in the contract).
-
-Example for a contract with POST/GET-all/GET-by-id/PATCH/DELETE-by-id/DELETE-all on `/pets`:
-```
-CreatePetCommand:String:name:String:species:int:birthYear:String:owner,FindAllPetsCommand,FindPetByIdCommand:Long:id,UpdatePetCommand:Long:id:String:name:String:species:Integer:birthYear:String:owner,DeletePetCommand:Long:id,DeleteAllPetsCommand
+{EntityName},{fields}
+--contracts
 ```
 
-### Step 6f — Driving port
+The `--contracts` flag tells domain-architect to build only: domain model + SQL migration (Step 1), domain exceptions (Step 2), and driven repository port (Step 4). It skips ErrorCatalog/Advice wiring (handled in Phase 0 above), command records, and driving port (both handled in Phase 1b below).
 
-Read and execute: `.claude/skills/gen-driving-port/SKILL.md`
+Class B (User) entities: skip Phase 1 — domain model, exceptions, and port already exist from scaffold-auth.
 
-Arguments: build using the `ReturnType|CommandName` syntax, one entry per command in the operations table:
+---
+
+### Phase 1b — Commands and driving ports (inline)
+
+For each entity in the catalogue (Class A and Class B), execute gen-commands and gen-driving-port inline following the exact argument format from Steps 6e and 6f of the original sequential skill.
+
+**gen-commands** — read and execute `.claude/skills/gen-commands/SKILL.md` with only the commands derived from the contract's operations table (never the full CRUD set if operations are missing).
+
+**gen-driving-port** — read and execute `.claude/skills/gen-driving-port/SKILL.md` using the `ReturnType|CommandName` syntax for each command generated above:
 
 | Command | Return type |
 |---|---|
@@ -282,42 +267,32 @@ Arguments: build using the `ReturnType|CommandName` syntax, one entry per comman
 | `Delete{EntityName}Command` | `void` |
 | `DeleteAll{EntityPlural}Command` | `void` |
 
-Example:
-```
-PetServicePort,Pet|CreatePetCommand,List<Pet>|FindAllPetsCommand,Pet|FindPetByIdCommand,Pet|UpdatePetCommand,void|DeletePetCommand,void|DeleteAllPetsCommand
-```
-
-Only include entries for commands that were generated in Step 6e.
-
-### Step 6g — Use case stub
-
-Read and execute: `.claude/skills/gen-use-case/SKILL.md`
-
-Arguments: `{EntityName}Service,{EntityName}ServicePort,{EntityName}RepositoryPort`
-
-### Step 6h — Repository adapter
-
-Skip this step for Class B (User) entities — the repository adapter already exists from scaffold-auth.
-
-For Class A entities, read and execute: `.claude/skills/gen-repository-adapter/SKILL.md`
-
-Arguments: `{EntityName}`
-
-### Step 6i — Implement use case methods
-
-Read and execute: `.claude/skills/implement-use-case-methods/SKILL.md`
-
-Arguments: `{EntityName}ServiceUseCase`
+Since each entity's command and port files are entity-specific with no path overlaps, you may write all entities' command and port files simultaneously using multiple Write tool calls in a single message.
 
 ---
 
-## Checkpoint — pause for source generation
+### Phase 2 — Parallel adapters (all entities simultaneously)
 
-After completing Step 6 for ALL entities:
+After Phase 1b completes, spawn ALL of the following agents simultaneously in a single message:
 
-**If SOURCES_ALREADY_GENERATED = true** (scaffold-auth was run in Step 1 of this execution and its checkpoint already compiled all sources):
+- For each **Class A** entity: one `application-service-builder` + one `persistence-adapter-builder`
+- For each **Class B** entity: one `application-service-builder` only (persistence adapter exists from scaffold-auth)
 
-Print the following and continue immediately without waiting — no user action required:
+Each agent writes to entity-specific paths — no write conflicts.
+
+`application-service-builder` prompt: `{EntityName},{fields}`
+
+`persistence-adapter-builder` prompt: `{EntityName}`
+
+Wait for all Phase 2 agents to complete before continuing.
+
+---
+
+### Checkpoint — pause for source generation
+
+**If SOURCES_ALREADY_GENERATED = true** (scaffold-auth checkpoint already compiled all sources in this run):
+
+Print the following and continue immediately — no user action required:
 
 ---
 Source generation was already performed during the scaffold-auth checkpoint above.
@@ -326,7 +301,7 @@ All entity API interfaces are available in target/generated-sources. Proceeding 
 
 **If SOURCES_ALREADY_GENERATED = false** (scaffold-auth was pre-existing):
 
-Print the following and wait for user confirmation before proceeding to Step 7:
+Print the following and wait for user confirmation before proceeding to Phase 3:
 
 ---
 All entity layers are scaffolded. One manual step is required before generating the REST adapters:
@@ -337,27 +312,27 @@ This compiles all {EntityName}Api interfaces from the existing api-spec.yaml int
 Reply when done to continue with REST adapter generation.
 ---
 
-Do not proceed to Step 7 until the user confirms.
+Do not proceed to Phase 3 until the user confirms (or SOURCES_ALREADY_GENERATED = true).
 
 ---
 
-## Step 7 — REST adapters
+### Phase 3 — REST adapters (all entities simultaneously)
 
-For each entity in the catalogue (Class A and Class B, in order):
+Spawn ALL of the following agents simultaneously in a single message:
 
-Read and execute: `.claude/skills/gen-rest-adapter/SKILL.md`
+For each entity (Class A and Class B): one `rest-adapter-builder`
 
-Arguments: `{EntityName},{ApiTag},{EntityName}ServicePort`
+Prompt for each entity:
+```
+{EntityName},{fields}
+--tag={ApiTag}
+```
 
-Where `{ApiTag}` is the tag collected in Step 3 for this entity.
+Where `{ApiTag}` is the tag collected in Step 3 for this entity. If ApiTag equals EntityName the `--tag` line may be omitted.
 
-Notes for the REST adapter (same rules as scaffold-crud Step 11):
-- For operations driven by path variable only (find by id, delete by id, delete all): create the command inline — e.g. `new FindPetByIdCommand(id)` — no mapper method needed
-- For update (path variable + request body): create `Update{EntityName}Command` inline combining `id` with the individual body fields — MapStruct cannot merge two sources into a single record
-- For find-all returning `List<{EntityName}Response>`: add `List<{EntityName}Response> to{EntityName}ResponseList(List<{EntityName}> items)` to the mapper
-- For create: add `Create{EntityName}Command toCreate{EntityName}Command(Create{EntityName}Request request)` to the mapper
-- For response mapping: add `{EntityName}Response to{EntityName}Response({EntityName} entity)` to the mapper
-- Only generate mapper methods and adapter methods for operations that exist in the contract
+Each agent self-detects that the generated API interface now exists and runs Phase B (REST mapper + controller). It generates only mapper methods and adapter methods for operations that exist in the contract — gen-rest-adapter reads the generated interface which only contains the methods declared in the contract.
+
+Wait for all Phase 3 agents to complete.
 
 ---
 
