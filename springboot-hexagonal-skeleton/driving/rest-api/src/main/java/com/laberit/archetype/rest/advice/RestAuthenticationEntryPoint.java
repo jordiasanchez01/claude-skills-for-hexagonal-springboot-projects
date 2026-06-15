@@ -29,14 +29,14 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
         if (catalog == null) {
             catalog = ErrorCatalog.AUTHENTICATION_REQUIRED;
         }
-        String detail = (String) request.getAttribute(AUTH_ERROR_DETAILS_ATTRIBUTE);
-        List<String> details = detail != null ? List.of(detail) : List.of();
+        Object detail = request.getAttribute(AUTH_ERROR_DETAILS_ATTRIBUTE);
+        List<String> details = detail != null ? List.of(detail.toString()) : List.of();
 
-        GlobalControllerAdvice.ErrorResponse body =
-            new GlobalControllerAdvice.ErrorResponse(catalog.getCode(), catalog.getMessage(), details, OffsetDateTime.now());
+        GlobalControllerAdvice.ErrorResponse body = new GlobalControllerAdvice.ErrorResponse(
+                catalog.getCode(), catalog.getMessage(), details, OffsetDateTime.now());
 
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        objectMapper.writeValue(response.getOutputStream(), body);
+        objectMapper.writeValue(response.getWriter(), body);
     }
 }

@@ -65,11 +65,13 @@ public class JwtTokenProviderAdapter implements TokenGeneratorPort, TokenValidat
 
     @Override
     public String extractUsername(String token) {
-        return Jwts.parser().verifyWith(getKey()).build().parseSignedClaims(token).getPayload().getSubject();
+        return Jwts.parser().verifyWith(getKey()).build()
+                .parseSignedClaims(token).getPayload().getSubject();
     }
 
     @Override
     public boolean isTokenExpired(String token) {
-        return Jwts.parser().verifyWith(getKey()).build().parseSignedClaims(token).getPayload().getExpiration().before(new Date());
+        return Jwts.parser().verifyWith(getKey()).build()
+                .parseSignedClaims(token).getPayload().getExpiration().before(new Date());
     }
 }

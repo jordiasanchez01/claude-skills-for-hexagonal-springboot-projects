@@ -1,9 +1,9 @@
 package com.laberit.archetype.rest.advice;
 
+import com.laberit.archetype.domain.exception.IngredientAlreadyExistsException;
+import com.laberit.archetype.domain.exception.IngredientNotFoundException;
 import com.laberit.archetype.domain.exception.InvalidCredentialsException;
 import com.laberit.archetype.domain.exception.InvalidTokenException;
-import com.laberit.archetype.domain.exception.SuperheroAlreadyExistsException;
-import com.laberit.archetype.domain.exception.SuperheroNotFoundException;
 import com.laberit.archetype.domain.exception.UserAlreadyExistsException;
 import com.laberit.archetype.domain.exception.UserNotFoundException;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +19,8 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalControllerAdvice {
 
-    public record ErrorResponse(String code, String message, List<String> details, OffsetDateTime timestamp) {}
+    public record ErrorResponse(String code, String message, List<String> details, OffsetDateTime timestamp) {
+    }
 
     private ErrorResponse error(ErrorCatalog catalog, List<String> details) {
         return new ErrorResponse(catalog.getCode(), catalog.getMessage(), details, OffsetDateTime.now());
@@ -57,14 +58,14 @@ public class GlobalControllerAdvice {
     }
 
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    @ExceptionHandler(SuperheroNotFoundException.class)
-    public ErrorResponse handleSuperheroNotFound(SuperheroNotFoundException ex) {
-        return error(ErrorCatalog.SUPERHERO_NOT_FOUND, List.of(ex.getMessage()));
+    @ExceptionHandler(IngredientNotFoundException.class)
+    public ErrorResponse handleIngredientNotFound(IngredientNotFoundException ex) {
+        return error(ErrorCatalog.INGREDIENT_NOT_FOUND, List.of(ex.getMessage()));
     }
 
     @ResponseStatus(HttpStatus.CONFLICT)
-    @ExceptionHandler(SuperheroAlreadyExistsException.class)
-    public ErrorResponse handleSuperheroAlreadyExists(SuperheroAlreadyExistsException ex) {
-        return error(ErrorCatalog.SUPERHERO_ALREADY_EXISTS, List.of(ex.getMessage()));
+    @ExceptionHandler(IngredientAlreadyExistsException.class)
+    public ErrorResponse handleIngredientAlreadyExists(IngredientAlreadyExistsException ex) {
+        return error(ErrorCatalog.INGREDIENT_ALREADY_EXISTS, List.of(ex.getMessage()));
     }
 }

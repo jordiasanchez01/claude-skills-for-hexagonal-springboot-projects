@@ -38,7 +38,16 @@ Apply the following changes (preserve all existing content — only add new entr
 
 2. For each new schema (RequestSchema or ResponseSchema with fields provided), add under components.schemas:
    - type: object
-   - properties: one entry per field with the given type mapped to OpenAPI type (string, integer, number, boolean)
+   - properties: one entry per field with the given type mapped to OpenAPI type using this table:
+     - `String`           → `type: string`
+     - `int`/`Integer`    → `type: integer`
+     - `long`/`Long`      → `type: integer, format: int64`
+     - `double`/`Double`  → `type: number, format: double`
+     - `float`/`Float`    → `type: number, format: float`
+     - `BigDecimal`       → `type: number`  *(no format — lets the generator's typeMapping resolve it to BigDecimal)*
+     - `boolean`/`Boolean`→ `type: boolean`
+     - `LocalDate`        → `type: string, format: date`
+     - `LocalDateTime`    → `type: string, format: date-time`
    - required: list all fields
 
 3. Do not duplicate schemas already present in the file.

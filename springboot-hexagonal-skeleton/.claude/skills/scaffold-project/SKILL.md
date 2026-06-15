@@ -262,6 +262,12 @@ Check: driving/rest-api/pom.xml
                             <apiPackage>com.laberit.archetype.rest.generated.api</apiPackage>
                             <modelPackage>com.laberit.archetype.rest.generated.model</modelPackage>
                             <generateSupportingFiles>false</generateSupportingFiles>
+                            <typeMappings>
+                                <typeMapping>number=BigDecimal</typeMapping>
+                            </typeMappings>
+                            <importMappings>
+                                <importMapping>BigDecimal=java.math.BigDecimal</importMapping>
+                            </importMappings>
                             <configOptions>
                                 <interfaceOnly>true</interfaceOnly>
                                 <useSpringBoot3>true</useSpringBoot3>

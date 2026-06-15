@@ -2,6 +2,8 @@ package com.laberit.archetype.rest.adapter;
 
 import com.laberit.archetype.domain.model.AuthToken;
 import com.laberit.archetype.ports.driving.AuthServicePort;
+import com.laberit.archetype.ports.driving.command.LoginCommand;
+import com.laberit.archetype.ports.driving.command.RegisterUserCommand;
 import com.laberit.archetype.rest.generated.api.AuthApi;
 import com.laberit.archetype.rest.generated.model.AuthTokenResponse;
 import com.laberit.archetype.rest.generated.model.LoginRequest;
@@ -9,6 +11,7 @@ import com.laberit.archetype.rest.generated.model.RefreshTokenRequest;
 import com.laberit.archetype.rest.generated.model.RegisterRequest;
 import com.laberit.archetype.rest.mapper.AuthRestMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,8 +24,10 @@ public class AuthRestAdapter implements AuthApi {
 
     @Override
     public ResponseEntity<AuthTokenResponse> register(RegisterRequest registerRequest) {
-        AuthToken token = authServicePort.registerUser(authRestMapper.toRegisterUserCommand(registerRequest));
-        return ResponseEntity.ok(authRestMapper.toAuthTokenResponse(token));
+        RegisterUserCommand command = authRestMapper.toRegisterUserCommand(registerRequest);
+        authServicePort.registerUser(command);
+        AuthToken token = authServicePort.login(new LoginCommand(command.username(), command.password()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(authRestMapper.toAuthTokenResponse(token));
     }
 
     @Override
@@ -32,7 +37,7 @@ public class AuthRestAdapter implements AuthApi {
     }
 
     @Override
-    public ResponseEntity<AuthTokenResponse> refreshToken(RefreshTokenRequest refreshTokenRequest) {
+    public ResponseEntity<AuthTokenResponse> refresh(RefreshTokenRequest refreshTokenRequest) {
         AuthToken token = authServicePort.refreshToken(authRestMapper.toRefreshTokenCommand(refreshTokenRequest));
         return ResponseEntity.ok(authRestMapper.toAuthTokenResponse(token));
     }

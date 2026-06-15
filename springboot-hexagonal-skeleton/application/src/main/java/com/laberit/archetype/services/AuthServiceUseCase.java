@@ -26,39 +26,32 @@ public class AuthServiceUseCase implements AuthServicePort {
     private final TokenValidatorPort tokenValidatorPort;
 
     @Override
-    public AuthToken registerUser(RegisterUserCommand command) {
+    public User registerUser(RegisterUserCommand command) {
         if (userRepositoryPort.existsByUsername(command.username())) {
-            throw new UserAlreadyExistsException("Username already exists: " + command.username());
+            throw new UserAlreadyExistsException("Username already in use: " + command.username());
         }
         if (userRepositoryPort.existsByEmail(command.email())) {
-            throw new UserAlreadyExistsException("Email already exists: " + command.email());
+            throw new UserAlreadyExistsException("Email already in use: " + command.email());
         }
-
         User user = User.builder()
                 .username(command.username())
                 .email(command.email())
                 .passwordHash(passwordEncoderPort.encode(command.password()))
                 .enabled(true)
                 .build();
-
-        userRepositoryPort.save(user);
-
-        return buildAuthToken(command.username());
+        return userRepositoryPort.save(user);
     }
 
     @Override
     public AuthToken login(LoginCommand command) {
         User user = userRepositoryPort.findByUsername(command.username())
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid username or password"));
-
         if (!user.isEnabled()) {
             throw new InvalidCredentialsException("Account is disabled");
         }
-
         if (!passwordEncoderPort.matches(command.password(), user.getPasswordHash())) {
             throw new InvalidCredentialsException("Invalid username or password");
         }
-
         return buildAuthToken(user.getUsername());
     }
 
@@ -67,13 +60,10 @@ public class AuthServiceUseCase implements AuthServicePort {
         if (!tokenValidatorPort.validateToken(command.refreshToken())) {
             throw new InvalidTokenException("Refresh token is invalid or expired");
         }
-
         String username = tokenValidatorPort.extractUsername(command.refreshToken());
-
         userRepositoryPort.findByUsername(username)
                 .filter(User::isEnabled)
                 .orElseThrow(() -> new InvalidTokenException("User not found or account disabled"));
-
         return buildAuthToken(username);
     }
 

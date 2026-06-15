@@ -5,13 +5,17 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Superhero {
+public class Ingredient {
+
     private Long id;
     private String name;
-    private String company;
-    private int creationYear;
+    private String type;
+    private BigDecimal cost;
+    private Integer calories;
 }

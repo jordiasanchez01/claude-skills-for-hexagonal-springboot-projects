@@ -47,11 +47,14 @@ The SQL must:
 - Use snake_case for the table name (derived from ClassName) and all column names
 - First column: id BIGSERIAL PRIMARY KEY (always, even if the user did not specify id)
 - Map fields using:
-  - String        → VARCHAR(255)
-  - int/Integer   → INT
-  - long/Long     → BIGINT
-  - double/Double → DECIMAL(10,2)
+  - String          → VARCHAR(255)
+  - int/Integer     → INT
+  - long/Long       → BIGINT
+  - double/Double   → DECIMAL(10,2)
+  - BigDecimal      → DECIMAL(19,2)
   - boolean/Boolean → BOOLEAN
-  - LocalDate     → DATE
-  - LocalDateTime → TIMESTAMP
+  - LocalDate       → DATE
+  - LocalDateTime   → TIMESTAMP
 - For unknown Java types: make a best-effort SQL type guess and add an inline comment: -- TODO: verify SQL type for '<Type>'
+
+Note: `BigDecimal` fields must also have `import java.math.BigDecimal;` in the Java domain model class.

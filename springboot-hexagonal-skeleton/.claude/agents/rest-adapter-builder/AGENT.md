@@ -61,12 +61,15 @@ Preserve all existing content. Add the new path and schema entries below. Skip a
 ### Paths
 
 Map Java field types to OpenAPI types before writing:
-- `String` → `type: string`
-- `int`/`Integer` → `type: integer`
-- `long`/`Long` → `type: integer, format: int64`
-- `double`/`Double` → `type: number, format: double`
-- `float`/`Float` → `type: number, format: float`
+- `String`            → `type: string`
+- `int`/`Integer`     → `type: integer`
+- `long`/`Long`       → `type: integer, format: int64`
+- `double`/`Double`   → `type: number, format: double`
+- `float`/`Float`     → `type: number, format: float`
+- `BigDecimal`        → `type: number`  *(no format — the generator's typeMapping in pom.xml resolves this to BigDecimal)*
 - `boolean`/`Boolean` → `type: boolean`
+- `LocalDate`         → `type: string, format: date`
+- `LocalDateTime`     → `type: string, format: date-time`
 
 Add two path keys under `paths:`. OperationIds must match the driving port method names (strip `Command` suffix, lowercase first char).
 

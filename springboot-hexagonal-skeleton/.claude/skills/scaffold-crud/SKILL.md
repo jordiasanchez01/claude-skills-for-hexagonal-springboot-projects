@@ -17,6 +17,10 @@ Validate:
 - Fewer than 2 tokens → stop: "Provide an entity name and at least one field. Example: scaffold-crud Product,String:name,double:price"
 - Any token after the first that does not match `Type:fieldName` → list the offending tokens and stop
 
+**Double field warning:** Scan the field list for `double` or `Double` types. For each one found, print before proceeding (do not stop — informational only):
+
+> ⚠ Warning: `{EntityName}.{fieldName}` is typed `Double`. `Double` loses decimal precision and causes a JPA schema validation conflict at startup: Hibernate maps `Double` to `DOUBLE PRECISION` but the Flyway migration generates `DECIMAL(10,2)`. Consider `BigDecimal` instead — it maps cleanly to `DECIMAL(19,2)` end-to-end.
+
 Derive all names used throughout this skill:
 
 | Variable | Rule | Example (input: Product) |

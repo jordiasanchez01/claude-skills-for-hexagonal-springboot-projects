@@ -75,6 +75,12 @@
                                 <hideGenerationTimestamp>true</hideGenerationTimestamp>
                                 <skipDefaultInterface>true</skipDefaultInterface>
                             </configOptions>
+                            <typeMappings>
+                                <typeMapping>decimal=BigDecimal</typeMapping>
+                            </typeMappings>
+                            <importMappings>
+                                <importMapping>BigDecimal=java.math.BigDecimal</importMapping>
+                            </importMappings>
                         </configuration>
                     </execution>
                 </executions>

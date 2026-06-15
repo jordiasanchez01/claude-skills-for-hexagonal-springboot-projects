@@ -14,8 +14,8 @@ public enum ErrorCatalog {
     USER_NOT_FOUND("ERR_DOMAIN_404_001", "User not found"),
     INVALID_CREDENTIALS("ERR_AUTH_401_001", "Invalid credentials"),
     INVALID_TOKEN("ERR_AUTH_401_002", "Invalid or expired token"),
-    SUPERHERO_NOT_FOUND("ERR_DOMAIN_404_SUPERHERO", "Superhero not found"),
-    SUPERHERO_ALREADY_EXISTS("ERR_DOMAIN_409_SUPERHERO", "Superhero already exists");
+    INGREDIENT_NOT_FOUND("ERR_DOMAIN_404_INGREDIENT", "Ingredient not found"),
+    INGREDIENT_ALREADY_EXISTS("ERR_DOMAIN_409_INGREDIENT", "Ingredient already exists");
 
     private final String code;
     private final String message;

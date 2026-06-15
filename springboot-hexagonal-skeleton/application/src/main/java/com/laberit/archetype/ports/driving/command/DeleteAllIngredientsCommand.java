@@ -1,3 +1,3 @@
 package com.laberit.archetype.ports.driving.command;
 
-public record DeleteAllSuperheroesCommand() {}
+public record DeleteAllIngredientsCommand() {}

@@ -1,5 +1,6 @@
 package com.laberit.archetype.driven.repositories.models;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -21,8 +22,13 @@ public class UserEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String username;
+
     private String email;
+
+    @Column(name = "password_hash")
     private String passwordHash;
+
     private boolean enabled;
 }
